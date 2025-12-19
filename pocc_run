@@ -1,0 +1,18 @@
+#!/bin/bash
+# Wrapper script to run POCC inside Docker container
+# This script passes all arguments to the 'pocc' command inside the Docker container
+
+docker_image="ghcr.io/ucla-vast/pocc:latest"
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+USER_ID="$(id -u)"
+GROUP_ID="$(id -g)"
+
+sudo docker run --rm \
+    --user "${USER_ID}:${GROUP_ID}" \
+    -v "$(pwd):/workspace" \
+    -w /workspace \
+    "$docker_image" \
+    pocc "$@"

@@ -228,7 +228,12 @@ def add_pragma_kernel(name_file):
     write_file(name_file, lines)
 
 def launch(cmd):
-    return run(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True, shell=True).stdout.split("\n")
+    res = run(cmd, stdout=PIPE, stderr=PIPE, universal_newlines=True, shell=True)
+    print(cmd)
+    print(res.stdout)
+    print(res.stderr)
+    print(res.returncode)
+    return res.stdout.split("\n")
 
 def compute_number_of_statement(name_file):
     sentence = "[Pluto] Number of statements:"

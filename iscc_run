@@ -1,0 +1,31 @@
+#!/bin/bash
+# Wrapper script to run ISCC inside Docker container
+# This script passes all arguments to the 'iscc' command inside the Docker container.
+#
+# NOTE (NFS / permissions):
+# On many clusters, NFS exports are configured with root_squash, which means that
+# processes running as root inside the container CANNOT create files on the NFS-mounted
+# workspace. To avoid this, we run the container as the invoking user (uid:gid),
+# so file operations on /workspace happen with your normal permissions.
+
+docker_image="ghcr.io/ucla-vast/pocc:latest"
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Use the caller's UID/GID inside the container so NFS sees normal user permissions
+USER_ID="$(id -u)"
+GROUP_ID="$(id -g)"
+
+# Run iscc inside Docker container
+# - Run as the calling user instead of root (fixes NFS root_squash issues)
+# - Keep STDIN open (-i) so we can feed .iscc scripts via redirection
+# - Mount current working directory so files are accessible
+# - Pass all arguments through
+sudo docker run --rm -i \
+    --user "${USER_ID}:${GROUP_ID}" \
+    -v "$(pwd):/workspace" \
+    -w /workspace \
+    "$docker_image" \
+    /opt/pocc/math/barvinok/iscc "$@"
+

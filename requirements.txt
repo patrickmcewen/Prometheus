@@ -1,0 +1,6 @@
+argcomplete
+numpy
+islpy
+sympy
+networkx
+matplotlib
