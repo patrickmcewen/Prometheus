@@ -7,12 +7,12 @@ docker_image="ghcr.io/ucla-vast/pocc:latest"
 # Get the directory where this script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-USER_ID="$(id -u)"
-GROUP_ID="$(id -g)"
-
-sudo docker run --rm \
-    --user "${USER_ID}:${GROUP_ID}" \
-    -v "$(pwd):/workspace" \
+# Use --userns=keep-id for Podman to properly map user ID in user namespace
+# This avoids the "cannot setuid to unmapped uid" error
+# Use :Z flag for SELinux to relabel the volume for container access
+docker run --rm \
+    --userns=keep-id \
+    -v "$(pwd):/workspace:Z" \
     -w /workspace \
     "$docker_image" \
     pocc "$@"
